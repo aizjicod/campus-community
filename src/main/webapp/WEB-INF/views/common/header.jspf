@@ -1,0 +1,29 @@
+<%-- Every page that includes this file declares the "c" taglib and sets pageTitle first. --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${pageTitle}" /> | Campus Community</title>
+    <link rel="stylesheet" href="${ctx}/assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container site-header__inner">
+        <a class="brand" href="${ctx}/">Campus Community</a>
+        <nav class="site-nav" aria-label="Main">
+            <a href="${ctx}/">Home</a>
+            <a href="${ctx}/categories">Categories</a>
+            <c:choose>
+                <c:when test="${not empty sessionScope.currentUser}">
+                    <span><c:out value="${sessionScope.currentUser.nickname}" /></span>
+                </c:when>
+                <c:otherwise>
+                    <a href="${ctx}/auth/login">Log in</a>
+                </c:otherwise>
+            </c:choose>
+        </nav>
+    </div>
+</header>
+<main class="container">

@@ -1,0 +1,11 @@
+# Copy this file to db.properties (same folder) and enter your own values.
+# db.properties is ignored by Git. Never put a real password in THIS file.
+
+db.driver=com.mysql.cj.jdbc.Driver
+db.url=jdbc:mysql://localhost:3306/campus_community?characterEncoding=UTF-8&connectTimeout=5000
+db.username=campus_app
+db.password=CHANGE_ME
+
+# Absolute path of the folder for uploaded images on your computer.
+# Use forward slashes on Windows too, for example C:/projects/campus-community/uploads
+upload.dir=/absolute/path/to/campus-community/uploads

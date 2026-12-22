@@ -1,0 +1,42 @@
+# Credentials: never commit the real configuration file
+db.properties
+.env
+*.pem
+*.key
+
+# Uploaded images: keep the folder, ignore its contents
+/uploads/*
+!/uploads/.gitkeep
+
+# Maven build output
+target/
+*.class
+*.war
+*.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# NetBeans
+nbproject/private/
+nbactions.xml
+nb-configuration.xml
+
+# VS Code
+.vscode/
+
+# Logs and operating system files
+*.log
+logs/
+.DS_Store
+Thumbs.db

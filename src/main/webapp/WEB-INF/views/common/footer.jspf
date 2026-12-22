@@ -1,0 +1,7 @@
+</main>
+<footer class="site-footer">
+    <div class="container">Campus Community · 校园兴趣社区系统</div>
+</footer>
+<script src="${ctx}/assets/js/app.js"></script>
+</body>
+</html>
