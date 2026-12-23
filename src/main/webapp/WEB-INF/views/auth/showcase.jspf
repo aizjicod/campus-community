@@ -1,0 +1,35 @@
+<%-- Pink side of the login and register pages. The posts are decoration, not real data. --%>
+<div class="showcase">
+    <div>
+        <h2>Connect.<br>Share.<br>Belong.</h2>
+        <p class="showcase__text">Find people on campus who love the same things you do.</p>
+    </div>
+    <div class="feed" aria-hidden="true">
+        <div class="post">
+            <div class="post__top">
+                <span class="post__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3"/></svg></span>
+                <strong>Photography</strong>
+                <span class="post__time">2 hr ago</span>
+                <span class="post__follow">Follow +</span>
+            </div>
+            <div class="post__title">Sunset photo walk by the lake this Friday?</div>
+            <div class="post__actions">
+                <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg> 24</span>
+                <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg> 8</span>
+            </div>
+        </div>
+        <div class="post">
+            <div class="post__top">
+                <span class="post__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
+                <strong>Music</strong>
+                <span class="post__time">5 hr ago</span>
+                <span class="post__follow">Follow +</span>
+            </div>
+            <div class="post__title">Looking for a drummer for our campus band</div>
+            <div class="post__actions">
+                <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg> 37</span>
+                <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg> 12</span>
+            </div>
+        </div>
+    </div>
+</div>
