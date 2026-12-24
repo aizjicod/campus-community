@@ -7,23 +7,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${pageTitle}" /> | Campus Community</title>
     <link rel="stylesheet" href="${ctx}/assets/css/style.css">
+    <link rel="icon" href="${ctx}/assets/images/logo.svg" type="image/svg+xml">
 </head>
 <body>
 <header class="site-header">
-    <div class="container site-header__inner">
-        <a class="brand" href="${ctx}/">Campus Community</a>
-        <nav class="site-nav" aria-label="Main">
-            <a href="${ctx}/">Home</a>
-            <a href="${ctx}/categories">Categories</a>
-            <c:choose>
-                <c:when test="${not empty sessionScope.currentUser}">
-                    <span><c:out value="${sessionScope.currentUser.nickname}" /></span>
-                </c:when>
-                <c:otherwise>
+    <c:choose>
+        <%-- Login and register pages set authPage, and get a simple bar without search. --%>
+        <c:when test="${authPage}">
+            <div class="container site-header__inner">
+                <a class="brand" href="${ctx}/"><img src="${ctx}/assets/images/logo.svg" alt=""><span>Campus <em>Community</em></span></a>
+                <nav class="site-nav" aria-label="Main">
+                    <a href="${ctx}/">Home</a>
                     <a href="${ctx}/auth/login">Log in</a>
-                </c:otherwise>
-            </c:choose>
-        </nav>
-    </div>
+                </nav>
+            </div>
+        </c:when>
+        <c:otherwise>
+            <div class="container topbar">
+                <div><a class="brand" href="${ctx}/"><img src="${ctx}/assets/images/logo.svg" alt=""><span>Campus <em>Community</em></span></a></div>
+                <form class="search" role="search" action="${ctx}/" method="get">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                    <input type="search" name="q" value="<c:out value='${param.q}' />" placeholder="Search posts" aria-label="Search posts">
+                </form>
+                <div class="topbar__user">
+                    <a class="pill" href="${ctx}/posts/create"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Create<span class="create__more"> post</span></span></a>
+                    <c:choose>
+                        <c:when test="${not empty sessionScope.currentUser}">
+                            <a class="me" href="${ctx}/profile" aria-label="My profile">
+                                <span class="avatar" aria-hidden="true"><c:out value="${sessionScope.currentUser.nickname.substring(0, 1)}" /></span>
+                                <span class="me__name"><c:out value="${sessionScope.currentUser.nickname}" /></span>
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <a class="me" href="${ctx}/auth/login">Log in</a>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </div>
+        </c:otherwise>
+    </c:choose>
 </header>
 <main class="container">
