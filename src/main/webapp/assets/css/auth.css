@@ -9,18 +9,10 @@
 }
 
 body { background: linear-gradient(160deg, #FFF7FA 0%, #FFE9F2 55%, #F3EAFD 100%); }
-.container { width: min(1120px, 100% - 32px); }
+.container, .site-header .container, .site-footer .container { width: min(1120px, 100% - 32px); }
 main { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
 
 /* Header, on these two pages */
-.brand { display: inline-flex; align-items: center; gap: 10px; }
-.brand::before {
-    content: "";
-    width: 26px;
-    height: 26px;
-    border-radius: 9px 9px 9px 3px;
-    background: linear-gradient(135deg, #FF9DC2, #C9A6F5);
-}
 .site-nav { align-items: center; }
 .site-nav a { color: var(--ink); font-weight: 600; font-size: 0.9375rem; }
 .site-nav a:last-child { padding: 7px 18px; color: var(--plum); background: var(--pastel); border-radius: 999px; }

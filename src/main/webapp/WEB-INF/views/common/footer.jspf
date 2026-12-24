@@ -1,6 +1,9 @@
 </main>
 <footer class="site-footer">
-    <div class="container">Campus Community · 校园兴趣社区系统</div>
+    <div class="container footer">
+        <span>Campus Community · 校园兴趣社区系统</span>
+        <div class="uni"><img src="${ctx}/assets/images/beihang-logo.png" alt="">Beihang University</div>
+    </div>
 </footer>
 <script src="${ctx}/assets/js/app.js"></script>
 </body>
