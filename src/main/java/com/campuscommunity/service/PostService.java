@@ -2,23 +2,24 @@
 package com.campuscommunity.service;
 
 import com.campuscommunity.dao.PostDao;
+import com.campuscommunity.dao.PostImageDao;
 import com.campuscommunity.model.Post;
+import com.campuscommunity.model.PostImage;
 import com.campuscommunity.util.DBUtil;
+import com.campuscommunity.util.ImageUploadUtil;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-/**
- * Business logic for posts.
- * Validates input, manages database connections and calls PostDao.
- */
 public class PostService {
 
     private final PostDao postDao = new PostDao();
+    private final PostImageDao postImageDao = new PostImageDao();
 
     /**
-     * Create a new post.
+     * Create a post without an image.
      */
     public Long createPost(Post post) throws SQLException {
         validatePost(post);
@@ -29,6 +30,54 @@ public class PostService {
 
         try (Connection connection = DBUtil.getConnection()) {
             return postDao.insert(connection, post);
+        }
+    }
+
+    /**
+     * Create a post and optionally attach one uploaded image.
+     * The image file is removed if the database transaction fails.
+     */
+    public Long createPost(Post post, String imagePath)
+            throws SQLException, IOException {
+
+        validatePost(post);
+
+        if (post.getUserId() == null || post.getUserId() <= 0) {
+            throw new IllegalArgumentException("Invalid user ID.");
+        }
+
+        try (Connection connection = DBUtil.getConnection()) {
+            connection.setAutoCommit(false);
+
+            try {
+                Long postId = postDao.insert(connection, post);
+
+                if (imagePath != null && !imagePath.trim().isEmpty()) {
+                    PostImage image = new PostImage();
+                    image.setPostId(postId);
+                    image.setImagePath(imagePath);
+                    image.setSortOrder(0);
+
+                    postImageDao.insert(connection, image);
+                }
+
+                connection.commit();
+                return postId;
+
+            } catch (SQLException | RuntimeException e) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+
+                deleteUploadedFile(imagePath, e);
+                throw e;
+            }
+        } catch (SQLException e) {
+            // Also clean up if obtaining/closing the connection fails.
+            deleteUploadedFile(imagePath, e);
+            throw e;
         }
     }
 
@@ -113,6 +162,18 @@ public class PostService {
             return postDao.listPublished(
                     connection, categoryId, keyword, page, pageSize
             );
+        }
+    }
+
+    private void deleteUploadedFile(String imagePath, Exception originalError) {
+        if (imagePath == null || imagePath.trim().isEmpty()) {
+            return;
+        }
+
+        try {
+            ImageUploadUtil.deleteImage(imagePath);
+        } catch (IOException | RuntimeException cleanupError) {
+            originalError.addSuppressed(cleanupError);
         }
     }
 
