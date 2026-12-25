@@ -2,6 +2,7 @@
 package com.campuscommunity.controller;
 
 import com.campuscommunity.model.Post;
+import com.campuscommunity.model.PostDetail;
 import com.campuscommunity.model.User;
 import com.campuscommunity.service.CategoryService;
 import com.campuscommunity.service.PostService;
@@ -41,11 +42,12 @@ public class PostServlet extends HttpServlet {
             throws ServletException, IOException {
 
         String path = request.getPathInfo();
-
         if (path == null || "/".equals(path)) {
             listPosts(request, response);
         } else if ("/create".equals(path)) {
             showCreateForm(request, response);
+        } else if ("/view".equals(path)) {
+            showPostDetail(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
@@ -130,6 +132,63 @@ public class PostServlet extends HttpServlet {
 
         } catch (SQLException e) {
             throw new ServletException("Unable to load posts.", e);
+        }
+    }
+
+    /**
+     * Display a published post with its author, category and images.
+     */
+    private void showPostDetail(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+            String idParam = request.getParameter("id");
+
+            if (idParam == null || idParam.trim().isEmpty()) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Post ID is required."
+                );
+                return;
+            }
+
+            Long postId = Long.parseLong(idParam);
+
+            PostDetail post = postService.getPublishedPostDetail(postId);
+
+            if (post == null) {
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "Post not found."
+                );
+                return;
+            }
+
+            request.setAttribute("post", post);
+            request.setAttribute(
+                    "images",
+                    postService.getPostImages(postId)
+            );
+
+            // Interaction features will be implemented separately.
+            request.setAttribute("likeCount", 0);
+            request.setAttribute("favoriteCount", 0);
+            request.setAttribute("comments", java.util.Collections.emptyList());
+
+            request.getRequestDispatcher(
+                    "/WEB-INF/views/posts/detail.jsp"
+            ).forward(request, response);
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid post ID."
+            );
+
+        } catch (SQLException e) {
+            throw new ServletException("Unable to load post details.", e);
         }
     }
 

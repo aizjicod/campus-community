@@ -4,6 +4,7 @@ package com.campuscommunity.service;
 import com.campuscommunity.dao.PostDao;
 import com.campuscommunity.dao.PostImageDao;
 import com.campuscommunity.model.Post;
+import com.campuscommunity.model.PostDetail;
 import com.campuscommunity.model.PostImage;
 import com.campuscommunity.util.DBUtil;
 import com.campuscommunity.util.ImageUploadUtil;
@@ -133,6 +134,36 @@ public class PostService {
 
         try (Connection connection = DBUtil.getConnection()) {
             return postDao.findPublishedById(connection, postId);
+        }
+    }
+
+    /**
+     * Get published post details, including author and category names.
+     */
+    public PostDetail getPublishedPostDetail(Long postId)
+            throws SQLException {
+
+        if (postId == null || postId <= 0) {
+            throw new IllegalArgumentException("Invalid post ID.");
+        }
+
+        try (Connection connection = DBUtil.getConnection()) {
+            return postDao.findPublishedDetailById(connection, postId);
+        }
+    }
+
+    /**
+     * Get all images belonging to a post.
+     */
+    public List<PostImage> getPostImages(Long postId)
+            throws SQLException {
+
+        if (postId == null || postId <= 0) {
+            throw new IllegalArgumentException("Invalid post ID.");
+        }
+
+        try (Connection connection = DBUtil.getConnection()) {
+            return postImageDao.findByPostId(connection, postId);
         }
     }
 

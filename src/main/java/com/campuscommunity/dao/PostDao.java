@@ -2,6 +2,7 @@
 package com.campuscommunity.dao;
 
 import com.campuscommunity.model.Post;
+import com.campuscommunity.model.PostDetail;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -143,6 +144,53 @@ public class PostDao {
 
         return null;
     }
+
+    /**
+ * Find a published post with its author and category names.
+ */
+public PostDetail findPublishedDetailById(
+        Connection connection,
+        Long postId
+) throws SQLException {
+
+    String sql =
+            "SELECT p.*, " +
+            "COALESCE(NULLIF(u.nickname, ''), u.username) AS author_name, " +
+            "c.name AS category_name " +
+            "FROM posts p " +
+            "JOIN users u ON p.user_id = u.id " +
+            "JOIN categories c ON p.category_id = c.id " +
+            "WHERE p.id = ? AND p.status = ?";
+
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+        statement.setLong(1, postId);
+        statement.setString(2, Post.STATUS_PUBLISHED);
+
+        try (ResultSet resultSet = statement.executeQuery()) {
+
+            if (resultSet.next()) {
+                PostDetail detail = new PostDetail();
+
+                detail.setId(resultSet.getLong("id"));
+                detail.setUserId(resultSet.getLong("user_id"));
+                detail.setCategoryId(resultSet.getLong("category_id"));
+                detail.setTitle(resultSet.getString("title"));
+                detail.setContent(resultSet.getString("content"));
+                detail.setStatus(resultSet.getString("status"));
+                detail.setCreatedAt(resultSet.getTimestamp("created_at"));
+                detail.setUpdatedAt(resultSet.getTimestamp("updated_at"));
+
+                detail.setAuthorName(resultSet.getString("author_name"));
+                detail.setCategoryName(resultSet.getString("category_name"));
+
+                return detail;
+            }
+        }
+    }
+
+    return null;
+}
 
     /**
      * List published posts.
