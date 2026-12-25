@@ -10,6 +10,7 @@ import com.campuscommunity.util.SessionUtil;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.MultipartConfig;
@@ -28,6 +29,7 @@ import javax.servlet.http.Part;
 public class PostServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
+    private static final int PAGE_SIZE = 10;
 
     private final PostService postService = new PostService();
     private final CategoryService categoryService = new CategoryService();
@@ -40,7 +42,9 @@ public class PostServlet extends HttpServlet {
 
         String path = request.getPathInfo();
 
-        if ("/create".equals(path)) {
+        if (path == null || "/".equals(path)) {
+            listPosts(request, response);
+        } else if ("/create".equals(path)) {
             showCreateForm(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -61,6 +65,71 @@ public class PostServlet extends HttpServlet {
             createPost(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+        }
+    }
+
+    /**
+     * List published posts with optional search and category filters.
+     */
+    private void listPosts(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+            String keyword = request.getParameter("q");
+
+            String categoryParam = request.getParameter("categoryId");
+            Long categoryId = null;
+
+            if (categoryParam != null && !categoryParam.trim().isEmpty()) {
+                categoryId = Long.parseLong(categoryParam);
+            }
+
+            int page = 1;
+            String pageParam = request.getParameter("page");
+
+            if (pageParam != null && !pageParam.trim().isEmpty()) {
+                page = Integer.parseInt(pageParam);
+            }
+
+            if (page < 1) {
+                page = 1;
+            }
+
+            List<Post> posts = postService.listPosts(
+                categoryId,
+                keyword,
+                page,
+                PAGE_SIZE + 1
+            );
+
+            boolean hasNextPage = posts.size() > PAGE_SIZE;
+
+            if (hasNextPage) {
+                posts.remove(posts.size() - 1);
+            }
+
+            request.setAttribute("posts", posts);
+            request.setAttribute("categories",
+                    categoryService.listCategories());
+            request.setAttribute("q", keyword);
+            request.setAttribute("categoryId", categoryId);
+            request.setAttribute("page", page);
+            request.setAttribute("hasNextPage", hasNextPage);
+
+            request.getRequestDispatcher(
+                "/WEB-INF/views/posts/list.jsp"
+            ).forward(request, response);
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                HttpServletResponse.SC_BAD_REQUEST,
+                "Invalid search or pagination parameter."
+            );
+
+        } catch (SQLException e) {
+            throw new ServletException("Unable to load posts.", e);
         }
     }
 
