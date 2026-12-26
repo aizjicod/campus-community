@@ -10,6 +10,11 @@
 
     <div class="auth__form">
         <h1>Welcome back</h1>
+        <c:if test="${not empty errorMessage}">
+            <p role="alert" style="color: red;">
+                <c:out value="${errorMessage}"/>
+            </p>
+        </c:if>
         <p class="auth__intro">Log in to see what is new on campus.</p>
 
         <form action="${ctx}/auth/login" method="post">

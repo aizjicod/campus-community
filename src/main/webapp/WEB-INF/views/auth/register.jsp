@@ -12,6 +12,18 @@
         <h1>Create your account</h1>
         <p class="auth__intro">It only takes a minute.</p>
 
+        <c:if test="${not empty successMessage}">
+            <p role="status" style="color: green;">
+                <c:out value="${successMessage}"/>
+            </p>
+        </c:if>
+
+        <c:if test="${not empty errorMessage}">
+            <p role="alert" style="color: red;">
+                <c:out value="${errorMessage}"/>
+            </p>
+        </c:if>
+
         <form action="${ctx}/auth/register" method="post">
             <div class="field">
                 <label for="username">Username</label>
