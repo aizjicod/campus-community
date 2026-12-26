@@ -40,3 +40,6 @@ nb-configuration.xml
 logs/
 .DS_Store
 Thumbs.db
+
+# deploy
+.deploy.sh

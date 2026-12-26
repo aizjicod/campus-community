@@ -6,6 +6,12 @@
 
 <h1>Create Post</h1>
 
+<c:if test="${not empty errorMessage}">
+    <div class="panel">
+        <p><c:out value="${errorMessage}" /></p>
+    </div>
+</c:if>
+
 <div class="panel">
     <form action="${ctx}/posts/create" method="post"
           enctype="multipart/form-data">
