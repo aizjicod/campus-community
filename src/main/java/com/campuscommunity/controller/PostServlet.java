@@ -16,12 +16,14 @@ import javax.servlet.http.Part;
 import com.campuscommunity.model.Comment;
 import com.campuscommunity.model.Post;
 import com.campuscommunity.model.PostDetail;
+import com.campuscommunity.model.Report;
 import com.campuscommunity.model.User;
 import com.campuscommunity.service.PostService;
 import com.campuscommunity.service.CategoryService;
 import com.campuscommunity.service.CommentService;
 import com.campuscommunity.service.FavoriteService;
 import com.campuscommunity.service.LikeService;
+import com.campuscommunity.service.ReportService;
 import com.campuscommunity.util.ImageUploadUtil;
 import com.campuscommunity.util.SessionUtil;
 
@@ -41,6 +43,7 @@ public class PostServlet extends HttpServlet {
     private final CategoryService categoryService = new CategoryService();
     private final LikeService likeService = new LikeService();
     private final FavoriteService favoriteService = new FavoriteService();
+    private final ReportService reportService = new ReportService();
 
     @Override
     protected void doGet(
@@ -90,6 +93,8 @@ public class PostServlet extends HttpServlet {
             addFavorite(request, response);
         } else if ("/favorite/remove".equals(path)) {
             removeFavorite(request, response);
+       } else if ("/report".equals(path)) {
+            reportPost(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
@@ -662,6 +667,64 @@ public class PostServlet extends HttpServlet {
             );
         } catch (SQLException e) {
             throw new ServletException("Unable to remove favorite.", e);
+        }
+    }
+
+    private void reportPost(
+        HttpServletRequest request,
+        HttpServletResponse response)
+        throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            String postIdParam = request.getParameter("postId");
+
+            if (postIdParam == null || postIdParam.trim().isEmpty()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Long postId = Long.parseLong(postIdParam);
+
+            Report report = new Report();
+            report.setReporterId(currentUser.getId());
+            report.setPostId(postId);
+            report.setReason(request.getParameter("reason"));
+            report.setDescription(request.getParameter("description"));
+
+            boolean submitted = reportService.reportPost(report);
+
+            if (!submitted) {
+                request.getSession().setAttribute(
+                        "reportMessage",
+                        "You have already reported this post."
+                );
+            } else {
+                request.getSession().setAttribute(
+                        "reportMessage",
+                        "Your report has been submitted."
+                );
+            }
+
+            response.sendRedirect(
+                    request.getContextPath() + "/posts/view?id=" + postId
+            );
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid report: " + e.getMessage()
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to submit report.", e);
         }
     }
 

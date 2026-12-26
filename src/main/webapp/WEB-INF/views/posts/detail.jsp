@@ -6,6 +6,14 @@
 
 <h1>Post Details</h1>
 
+<c:if test="${not empty sessionScope.reportMessage}">
+    <div class="panel">
+        <p><c:out value="${sessionScope.reportMessage}" /></p>
+    </div>
+
+    <c:remove var="reportMessage" scope="session" />
+</c:if>
+
 <div class="panel">
     <h2><c:out value="${post.title}" /></h2>
 
@@ -81,6 +89,54 @@
         </form>
     </c:if>
 </div>
+
+<c:if test="${not isOwner}">
+    <h2>Report Post</h2>
+
+    <div class="panel">
+
+        <form action="${ctx}/posts/report" method="post">
+
+            <input type="hidden"
+                   name="postId"
+                   value="${post.id}">
+
+            <label for="reason">Reason for reporting</label>
+
+            <br>
+
+            <select id="reason" name="reason" required>
+                <option value="">-- Select a reason --</option>
+                <option value="SPAM">Spam</option>
+                <option value="HARASSMENT">Harassment</option>
+                <option value="INAPPROPRIATE">Inappropriate content</option>
+                <option value="MISINFORMATION">Misinformation</option>
+                <option value="OTHER">Other</option>
+            </select>
+
+            <br><br>
+
+            <label for="description">
+                Additional details (optional)
+            </label>
+
+            <br>
+
+            <textarea id="description"
+                      name="description"
+                      rows="3"
+                      maxlength="500"></textarea>
+
+            <br><br>
+
+            <button type="submit" class="button">
+                Submit Report
+            </button>
+
+        </form>
+
+    </div>
+</c:if>
 
 
 <h2>Comments</h2>
