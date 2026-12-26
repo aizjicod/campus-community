@@ -1,14 +1,6 @@
 
 package com.campuscommunity.controller;
 
-import com.campuscommunity.model.Post;
-import com.campuscommunity.model.PostDetail;
-import com.campuscommunity.model.User;
-import com.campuscommunity.service.CategoryService;
-import com.campuscommunity.service.PostService;
-import com.campuscommunity.util.ImageUploadUtil;
-import com.campuscommunity.util.SessionUtil;
-
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
@@ -20,6 +12,14 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
+
+import com.campuscommunity.model.Post;
+import com.campuscommunity.model.PostDetail;
+import com.campuscommunity.model.User;
+import com.campuscommunity.service.CategoryService;
+import com.campuscommunity.service.PostService;
+import com.campuscommunity.util.ImageUploadUtil;
+import com.campuscommunity.util.SessionUtil;
 
 @WebServlet("/posts/*")
 @MultipartConfig(
@@ -48,6 +48,8 @@ public class PostServlet extends HttpServlet {
             showCreateForm(request, response);
         } else if ("/view".equals(path)) {
             showPostDetail(request, response);
+        } else if ("/edit".equals(path)) {
+            showEditForm(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
@@ -65,10 +67,10 @@ public class PostServlet extends HttpServlet {
 
         if ("/create".equals(path)) {
             createPost(request, response);
-        } else {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+        } else if ("/edit".equals(path)) {
+            updatePost(request, response);
         }
-    }
+      }
 
     /**
      * List published posts with optional search and category filters.
@@ -189,6 +191,114 @@ public class PostServlet extends HttpServlet {
 
         } catch (SQLException e) {
             throw new ServletException("Unable to load post details.", e);
+        }
+    }
+
+    private void showEditForm(
+        HttpServletRequest request,
+        HttpServletResponse response)
+        throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            String idParam = request.getParameter("id");
+
+            if (idParam == null || idParam.trim().isEmpty()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Long postId = Long.parseLong(idParam);
+            Post post = postService.getPublishedPost(postId);
+
+            if (post == null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+
+            if (!post.getUserId().equals(currentUser.getId())) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
+
+            request.setAttribute("post", post);
+            request.setAttribute(
+                    "categories",
+                    categoryService.listCategories()
+            );
+
+            request.getRequestDispatcher(
+                    "/WEB-INF/views/posts/edit.jsp"
+            ).forward(request, response);
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid post ID."
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to load post for editing.", e);
+        }
+    }
+
+    private void updatePost(
+        HttpServletRequest request,
+        HttpServletResponse response)
+        throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            Long postId = Long.parseLong(request.getParameter("postId"));
+
+            Post post = new Post();
+            post.setId(postId);
+            post.setUserId(currentUser.getId());
+            post.setTitle(request.getParameter("title"));
+            post.setContent(request.getParameter("content"));
+            post.setCategoryId(
+                    Long.parseLong(request.getParameter("categoryId"))
+            );
+
+            boolean updated = postService.updatePost(
+                    post,
+                    currentUser.getId()
+            );
+
+            if (!updated) {
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "Post not found or you cannot edit it."
+                );
+                return;
+            }
+
+            response.sendRedirect(
+                    request.getContextPath() + "/posts/view?id=" + postId
+            );
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid post information: " + e.getMessage()
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to update post.", e);
         }
     }
 

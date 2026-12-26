@@ -7,8 +7,7 @@
 <h1>Edit Post</h1>
 
 <div class="panel">
-    <form action="${ctx}/posts/edit" method="post"
-          enctype="multipart/form-data">
+    <form action="${ctx}/posts/edit" method="post">
 
         <input type="hidden" name="postId" value="${post.id}">
 
@@ -39,13 +38,6 @@
         <br>
         <textarea id="content" name="content" rows="6"
                   required><c:out value="${post.content}" /></textarea>
-
-        <br><br>
-
-        <label for="image">New Image (optional)</label>
-        <br>
-        <input type="file" id="image" name="image"
-               accept="image/*">
 
         <br><br>
 
