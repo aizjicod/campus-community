@@ -12,6 +12,7 @@ public class Comment implements Serializable {
     private Long postId;
     private Long userId;
     private String content;
+    private String authorName;
     private Date createdAt;
     private Date updatedAt;
 
@@ -61,5 +62,13 @@ public class Comment implements Serializable {
 
     public void setUpdatedAt(Date updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getAuthorName() {
+        return authorName;
+    }
+
+    public void setAuthorName(String authorName) {
+        this.authorName = authorName;
     }
 }

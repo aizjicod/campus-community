@@ -13,10 +13,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
 
+import com.campuscommunity.model.Comment;
 import com.campuscommunity.model.Post;
 import com.campuscommunity.model.PostDetail;
 import com.campuscommunity.model.User;
 import com.campuscommunity.service.CategoryService;
+import com.campuscommunity.service.CommentService;
 import com.campuscommunity.service.PostService;
 import com.campuscommunity.util.ImageUploadUtil;
 import com.campuscommunity.util.SessionUtil;
@@ -33,6 +35,7 @@ public class PostServlet extends HttpServlet {
     private static final int PAGE_SIZE = 10;
 
     private final PostService postService = new PostService();
+    private final CommentService commentService = new CommentService();
     private final CategoryService categoryService = new CategoryService();
 
     @Override
@@ -71,9 +74,13 @@ public class PostServlet extends HttpServlet {
             updatePost(request, response);
         } else if ("/delete".equals(path)) {
             deletePost(request, response);
+        } else if ("/comment".equals(path)) {
+            createComment(request, response);
+        } else if ("/comment/delete".equals(path)) {
+            deleteComment(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
-        }
+}
       }
 
     /**
@@ -179,6 +186,7 @@ public class PostServlet extends HttpServlet {
             );
 
             User currentUser = SessionUtil.getCurrentUser(request);
+            request.setAttribute("currentUser", currentUser);
 
             boolean isOwner = currentUser != null
                     && currentUser.getId().equals(post.getUserId());
@@ -188,7 +196,10 @@ public class PostServlet extends HttpServlet {
             // Interaction features will be implemented separately.
             request.setAttribute("likeCount", 0);
             request.setAttribute("favoriteCount", 0);
-            request.setAttribute("comments", java.util.Collections.emptyList());
+            request.setAttribute(
+                    "comments",
+                    commentService.getCommentsByPostId(postId)
+            );
 
             request.getRequestDispatcher(
                     "/WEB-INF/views/posts/detail.jsp"
@@ -363,6 +374,109 @@ public class PostServlet extends HttpServlet {
             throw new ServletException("Unable to delete post.", e);
         }
     }
+
+
+    private void createComment(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            String postIdParam = request.getParameter("postId");
+
+            if (postIdParam == null || postIdParam.trim().isEmpty()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Long postId = Long.parseLong(postIdParam);
+
+            Comment comment = new Comment();
+            comment.setPostId(postId);
+            comment.setUserId(currentUser.getId());
+            comment.setContent(request.getParameter("content"));
+
+            commentService.createComment(comment);
+
+            response.sendRedirect(
+                    request.getContextPath() + "/posts/view?id=" + postId
+            );
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid comment: " + e.getMessage()
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to create comment.", e);
+        }
+    }
+
+
+    private void deleteComment(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            String commentIdParam = request.getParameter("commentId");
+            String postIdParam = request.getParameter("postId");
+
+            if (commentIdParam == null || commentIdParam.trim().isEmpty()
+                    || postIdParam == null || postIdParam.trim().isEmpty()) {
+
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Long commentId = Long.parseLong(commentIdParam);
+            Long postId = Long.parseLong(postIdParam);
+
+            boolean deleted = commentService.deleteComment(
+                    commentId,
+                    currentUser.getId()
+            );
+
+            if (!deleted) {
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "Comment not found or you cannot delete it."
+                );
+                return;
+            }
+
+            response.sendRedirect(
+                    request.getContextPath() + "/posts/view?id=" + postId
+            );
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid comment information."
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to delete comment.", e);
+        }
+    }
+
 
     private void showCreateForm(
             HttpServletRequest request,

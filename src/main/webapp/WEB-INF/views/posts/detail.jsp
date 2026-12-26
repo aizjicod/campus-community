@@ -52,28 +52,84 @@
     </c:if>
 </div>
 
+
 <h2>Comments</h2>
 
 <div class="panel">
-    <c:forEach var="comment" items="${comments}">
-        <p>
-            <strong><c:out value="${comment.authorName}" />:</strong>
-            <c:out value="${comment.content}" />
-        </p>
-        <hr>
-    </c:forEach>
+
+    <c:choose>
+        <c:when test="${not empty comments}">
+
+            <c:forEach var="comment" items="${comments}">
+                <div class="comment">
+
+                    <p>
+                        <strong>
+                            <c:out value="${comment.authorName}" />
+                        </strong>
+                    </p>
+
+                    <p>
+                        <c:out value="${comment.content}" />
+                    </p>
+
+                    <c:if test="${currentUser.id == comment.userId}">
+                        <form action="${ctx}/posts/comment/delete"
+                              method="post"
+                              onsubmit="return confirm('Delete this comment?');">
+
+                            <input type="hidden"
+                                   name="commentId"
+                                   value="${comment.id}">
+
+                            <input type="hidden"
+                                   name="postId"
+                                   value="${post.id}">
+
+                            <button type="submit" class="button">
+                                Delete Comment
+                            </button>
+                        </form>
+                    </c:if>
+
+                </div>
+
+                <hr>
+            </c:forEach>
+
+        </c:when>
+
+        <c:otherwise>
+            <p>No comments yet. Be the first to comment!</p>
+        </c:otherwise>
+    </c:choose>
+
+    <h3>Write a comment</h3>
 
     <form action="${ctx}/posts/comment" method="post">
-        <input type="hidden" name="postId" value="${post.id}">
 
-        <label for="comment">Write a comment</label>
+        <input type="hidden"
+               name="postId"
+               value="${post.id}">
+
+        <label for="comment">Your comment</label>
+
         <br>
-        <textarea id="comment" name="content"
-                  rows="3" maxlength="1000" required></textarea>
+
+        <textarea id="comment"
+                  name="content"
+                  rows="3"
+                  maxlength="1000"
+                  required></textarea>
 
         <br><br>
-        <button type="submit" class="button">Comment</button>
+
+        <button type="submit" class="button">
+            Comment
+        </button>
+
     </form>
+
 </div>
 
 <br>
