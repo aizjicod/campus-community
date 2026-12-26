@@ -11,7 +11,7 @@
     <div class="auth__form">
         <h1>Welcome back</h1>
         <c:if test="${not empty errorMessage}">
-            <p role="alert" style="color: red;">
+            <p class="auth__error" role="alert">
                 <c:out value="${errorMessage}"/>
             </p>
         </c:if>

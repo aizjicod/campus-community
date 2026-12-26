@@ -4,6 +4,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%-- Home page. HomeServlet sends everything that is shown here. --%>
 <c:set var="pageTitle" value="Home" />
+<c:set var="homePage" value="true" />
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <link rel="stylesheet" href="${ctx}/assets/css/home.css">
 <fmt:setLocale value="en_GB" />
@@ -34,29 +35,7 @@
         </nav>
 
         <c:forEach var="post" items="${posts}">
-            <%-- Photography posts get a big picture. --%>
-            <article class="post ${fn:startsWith(post.categoryName, 'Photography') ? 'post--photo' : ''}">
-                <div class="post__by">
-                    <span class="avatar avatar--${fn:substring('abcd', post.userId % 4, post.userId % 4 + 1)}" aria-hidden="true"><c:out value="${fn:substring(post.nickname, 0, 1)}" /></span>
-                    <strong><c:out value="${post.nickname}" /></strong>
-                    <span class="post__time"><fmt:formatDate value="${post.createdAt}" pattern="d MMM, HH:mm" /></span>
-                    <span class="post__cat"><c:out value="${post.categoryName}" /></span>
-                </div>
-                <div class="post__body">
-                    <div class="post__words">
-                        <h2><a href="${ctx}/posts/view?id=${post.id}"><c:out value="${post.title}" /></a></h2>
-                        <p class="post__text"><c:out value="${post.content}" /></p>
-                    </div>
-                    <c:if test="${not empty post.imageUrl}">
-                        <img class="post__photo" src="${ctx}<c:out value='${post.imageUrl}' />" alt="">
-                    </c:if>
-                </div>
-                <div class="post__actions">
-                    <button type="button" class="chip like" data-post-id="${post.id}" aria-pressed="${post.liked}" aria-label="Like"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg><span>${post.likeCount}</span></button>
-                    <span class="chip" aria-label="${post.commentCount} comments"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>${post.commentCount}</span>
-                    <button type="button" class="chip save" data-post-id="${post.id}" aria-pressed="${post.saved}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg><span>${post.saved ? 'Saved' : 'Save'}</span></button>
-                </div>
-            </article>
+            <%@ include file="/WEB-INF/views/common/post-card.jspf" %>
         </c:forEach>
 
         <c:if test="${empty posts}">
@@ -90,7 +69,7 @@
                 <c:forEach var="student" items="${activeStudents}">
                     <li>
                         <span class="avatar avatar--${fn:substring('abcd', student.id % 4, student.id % 4 + 1)}" aria-hidden="true"><c:out value="${fn:substring(student.nickname, 0, 1)}" /></span>
-                        <div class="active__who"><c:out value="${student.nickname}" /><span>${student.postCount} posts</span></div>
+                        <div class="active__who"><a href="${ctx}/profile/view?id=${student.id}"><c:out value="${student.nickname}" /></a><span>${student.postCount} ${student.postCount == 1 ? 'post' : 'posts'}</span></div>
                         <button type="button" class="follow" data-user-id="${student.id}" aria-pressed="${student.followed}">${student.followed ? 'Following' : 'Follow'}</button>
                     </li>
                 </c:forEach>
@@ -100,12 +79,12 @@
             <h2>Popular posts</h2>
             <ul class="popular">
                 <c:forEach var="post" items="${popularPosts}">
-                    <li><a href="${ctx}/posts/view?id=${post.id}"><c:out value="${post.title}" /></a><span>${post.likeCount} likes · ${post.commentCount} comments</span></li>
+                    <li><a href="${ctx}/posts/view?id=${post.id}"><c:out value="${post.title}" /></a><span>${post.likeCount} ${post.likeCount == 1 ? 'like' : 'likes'} · ${post.commentCount} ${post.commentCount == 1 ? 'comment' : 'comments'}</span></li>
                 </c:forEach>
             </ul>
         </c:if>
     </aside>
 </div>
 
-<script src="${ctx}/assets/js/home.js"></script>
+<script src="${ctx}/assets/js/home.js" data-ctx="${ctx}" data-csrf="<c:out value='${sessionScope.csrfToken}' />"></script>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

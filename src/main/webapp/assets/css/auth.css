@@ -58,6 +58,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center
 .auth__form { align-self: center; padding: 44px; }
 .auth__form h1 { margin: 0 0 6px; font-size: 1.875rem; letter-spacing: -0.02em; }
 .auth__intro { margin: 0 0 26px; color: var(--quiet); }
+.auth__error { margin: 0 0 18px; padding: 10px 14px; color: var(--error); background: #FDECEA; border-radius: 12px; font-weight: 600; }
 .field { margin-bottom: 16px; }
 .field label { display: block; margin-bottom: 6px; font-size: 0.9375rem; font-weight: 600; }
 .field__box {
