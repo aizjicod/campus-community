@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
@@ -42,6 +41,11 @@
 </p>
 
 <form action="${pageContext.request.contextPath}/auth/logout" method="post">
+
+    <input type="hidden"
+           name="csrfToken"
+           value="<c:out value='${csrfToken}' />" />
+
     <button type="submit">Log out</button>
 </form>
 

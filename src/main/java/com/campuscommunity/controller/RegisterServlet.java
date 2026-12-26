@@ -1,7 +1,7 @@
-
 package com.campuscommunity.controller;
 
 import com.campuscommunity.service.UserService;
+import com.campuscommunity.util.CsrfUtil;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -24,6 +24,10 @@ public class RegisterServlet extends HttpServlet {
                          HttpServletResponse response)
             throws ServletException, IOException {
 
+        // Generate a CSRF token for the registration form.
+        request.setAttribute(
+                "csrfToken", CsrfUtil.getToken(request));
+
         request.getRequestDispatcher(
                 "/WEB-INF/views/auth/register.jsp"
         ).forward(request, response);
@@ -36,6 +40,14 @@ public class RegisterServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
+        // Protect registration against CSRF attacks.
+        if (!CsrfUtil.isValid(request)) {
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Invalid or missing CSRF token.");
+            return;
+        }
+
         String username = request.getParameter("username");
         String nickname = request.getParameter("nickname");
         String email = request.getParameter("email");
@@ -45,7 +57,7 @@ public class RegisterServlet extends HttpServlet {
 
         try {
 
-            // Call the registration service
+            // Call the registration service.
             userService.register(
                     username,
                     nickname,
@@ -54,7 +66,7 @@ public class RegisterServlet extends HttpServlet {
                     confirmPassword
             );
 
-            // Registration successful
+            // Registration successful.
             request.setAttribute(
                     "successMessage",
                     "Account created successfully! You can now log in."
@@ -62,12 +74,13 @@ public class RegisterServlet extends HttpServlet {
 
         } catch (IllegalArgumentException e) {
 
-            // Validation error
-            request.setAttribute("errorMessage", e.getMessage());
+            // Validation error.
+            request.setAttribute(
+                    "errorMessage", e.getMessage());
 
         } catch (SQLException e) {
 
-            // Database error
+            // Database error.
             getServletContext().log(
                     "Registration database error", e
             );
@@ -77,6 +90,11 @@ public class RegisterServlet extends HttpServlet {
                     "Something went wrong. Please try again later."
             );
         }
+
+        // Keep the CSRF token available when displaying
+        // success messages or validation errors.
+        request.setAttribute(
+                "csrfToken", CsrfUtil.getToken(request));
 
         request.getRequestDispatcher(
                 "/WEB-INF/views/auth/register.jsp"

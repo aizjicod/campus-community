@@ -1,8 +1,8 @@
-
 package com.campuscommunity.controller;
 
 import com.campuscommunity.model.User;
 import com.campuscommunity.service.UserService;
+import com.campuscommunity.util.CsrfUtil;
 import com.campuscommunity.util.SessionUtil;
 
 import java.io.IOException;
@@ -22,48 +22,83 @@ public class ProfileServlet extends HttpServlet {
     private final UserService userService = new UserService();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
             throws ServletException, IOException {
 
         User currentUser = SessionUtil.getCurrentUser(request);
 
+        if (currentUser == null || currentUser.getId() == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login");
+            return;
+        }
+
+        request.setAttribute(
+                "csrfToken", CsrfUtil.getToken(request));
+
         request.setAttribute("profileUser", currentUser);
 
-        request.getRequestDispatcher("/WEB-INF/views/profile/profile.jsp")
+        request.getRequestDispatcher(
+                        "/WEB-INF/views/profile/profile.jsp")
                 .forward(request, response);
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
             throws ServletException, IOException {
 
         request.setCharacterEncoding("UTF-8");
 
         User currentUser = SessionUtil.getCurrentUser(request);
 
+        if (currentUser == null || currentUser.getId() == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login");
+            return;
+        }
+
+        // Protect profile updates against CSRF attacks.
+        if (!CsrfUtil.isValid(request)) {
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Invalid or missing CSRF token.");
+            return;
+        }
+
         String nickname = request.getParameter("nickname");
         String bio = request.getParameter("bio");
 
         try {
-            userService.updateProfile(currentUser.getId(), nickname, bio);
+            userService.updateProfile(
+                    currentUser.getId(), nickname, bio);
 
             // Update the user information stored in the session.
             currentUser.setNickname(nickname.trim());
             currentUser.setBio(bio == null ? null : bio.trim());
 
-            response.sendRedirect(request.getContextPath() + "/profile");
+            response.sendRedirect(
+                    request.getContextPath() + "/profile");
 
         } catch (IllegalArgumentException e) {
 
-            request.setAttribute("errorMessage", e.getMessage());
+            request.setAttribute(
+                    "errorMessage", e.getMessage());
+
             request.setAttribute("profileUser", currentUser);
 
-            request.getRequestDispatcher("/WEB-INF/views/profile/profile.jsp")
+            request.setAttribute(
+                    "csrfToken", CsrfUtil.getToken(request));
+
+            request.getRequestDispatcher(
+                            "/WEB-INF/views/profile/edit-profile.jsp")
                     .forward(request, response);
 
         } catch (SQLException e) {
 
-            throw new ServletException("Unable to update profile.", e);
+            throw new ServletException(
+                    "Unable to update profile.", e);
         }
     }
 }

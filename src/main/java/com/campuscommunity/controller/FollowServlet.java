@@ -1,8 +1,8 @@
-
 package com.campuscommunity.controller;
 
 import com.campuscommunity.model.User;
 import com.campuscommunity.service.FollowService;
+import com.campuscommunity.util.CsrfUtil;
 import com.campuscommunity.util.SessionUtil;
 
 import java.io.IOException;
@@ -26,12 +26,22 @@ public class FollowServlet extends HttpServlet {
                           HttpServletResponse response)
             throws ServletException, IOException {
 
+        request.setCharacterEncoding("UTF-8");
+
         User currentUser = SessionUtil.getCurrentUser(request);
 
         // Make sure the user is logged in.
-        if (currentUser == null) {
+        if (currentUser == null || currentUser.getId() == null) {
             response.sendRedirect(
                     request.getContextPath() + "/auth/login");
+            return;
+        }
+
+        // Protect follow and unfollow actions against CSRF.
+        if (!CsrfUtil.isValid(request)) {
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Invalid or missing CSRF token.");
             return;
         }
 
@@ -59,10 +69,12 @@ public class FollowServlet extends HttpServlet {
 
         try {
             if ("follow".equals(action)) {
-                followService.follow(currentUser.getId(), followingId);
+                followService.follow(
+                        currentUser.getId(), followingId);
 
             } else if ("unfollow".equals(action)) {
-                followService.unfollow(currentUser.getId(), followingId);
+                followService.unfollow(
+                        currentUser.getId(), followingId);
 
             } else {
                 response.sendError(
@@ -76,6 +88,7 @@ public class FollowServlet extends HttpServlet {
                             + "/profile/view?id=" + followingId);
 
         } catch (IllegalArgumentException e) {
+
             request.getSession().setAttribute(
                     "followError", e.getMessage());
 
@@ -84,6 +97,7 @@ public class FollowServlet extends HttpServlet {
                             + "/profile/view?id=" + followingId);
 
         } catch (SQLException e) {
+
             throw new ServletException(
                     "Unable to update follow relationship.", e);
         }

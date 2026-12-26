@@ -1,8 +1,8 @@
-
 package com.campuscommunity.controller;
 
 import com.campuscommunity.model.User;
 import com.campuscommunity.service.UserService;
+import com.campuscommunity.util.CsrfUtil;
 import com.campuscommunity.util.SessionUtil;
 
 import java.io.IOException;
@@ -22,18 +22,33 @@ public class LoginServlet extends HttpServlet {
     private final UserService userService = new UserService();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
             throws ServletException, IOException {
 
-        request.getRequestDispatcher("/WEB-INF/views/auth/login.jsp")
+        // Generate a CSRF token for the login form.
+        request.setAttribute(
+                "csrfToken", CsrfUtil.getToken(request));
+
+        request.getRequestDispatcher(
+                        "/WEB-INF/views/auth/login.jsp")
                 .forward(request, response);
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
             throws ServletException, IOException {
 
         request.setCharacterEncoding("UTF-8");
+
+        // Protect the login form against CSRF attacks.
+        if (!CsrfUtil.isValid(request)) {
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Invalid or missing CSRF token.");
+            return;
+        }
 
         String email = request.getParameter("email");
         String password = request.getParameter("password");
@@ -42,29 +57,47 @@ public class LoginServlet extends HttpServlet {
             // Authenticate the user.
             User user = userService.login(email, password);
 
-            // Create the session only after successful authentication.
+            // Establish the authenticated session.
             SessionUtil.login(request, user);
 
+            // Remove the pre-authentication CSRF token.
+            request.getSession().removeAttribute(
+                    CsrfUtil.CSRF_TOKEN);
+
+            // Generate a new token after authentication.
+            CsrfUtil.getToken(request);
+
             // Redirect to the homepage.
-            response.sendRedirect(request.getContextPath() + "/");
+            response.sendRedirect(
+                    request.getContextPath() + "/");
 
         } catch (IllegalArgumentException e) {
 
-            request.setAttribute("errorMessage", e.getMessage());
+            request.setAttribute(
+                    "errorMessage", e.getMessage());
 
-            request.getRequestDispatcher("/WEB-INF/views/auth/login.jsp")
+            request.setAttribute(
+                    "csrfToken", CsrfUtil.getToken(request));
+
+            request.getRequestDispatcher(
+                            "/WEB-INF/views/auth/login.jsp")
                     .forward(request, response);
 
         } catch (SQLException e) {
 
-            getServletContext().log("Login database error", e);
+            getServletContext().log(
+                    "Login database error", e);
 
             request.setAttribute(
                     "errorMessage",
                     "Something went wrong. Please try again later."
             );
 
-            request.getRequestDispatcher("/WEB-INF/views/auth/login.jsp")
+            request.setAttribute(
+                    "csrfToken", CsrfUtil.getToken(request));
+
+            request.getRequestDispatcher(
+                            "/WEB-INF/views/auth/login.jsp")
                     .forward(request, response);
         }
     }

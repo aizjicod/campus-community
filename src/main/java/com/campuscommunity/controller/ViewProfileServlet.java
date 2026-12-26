@@ -1,9 +1,9 @@
-
 package com.campuscommunity.controller;
 
 import com.campuscommunity.model.User;
 import com.campuscommunity.service.FollowService;
 import com.campuscommunity.service.UserService;
+import com.campuscommunity.util.CsrfUtil;
 import com.campuscommunity.util.SessionUtil;
 
 import java.io.IOException;
@@ -28,10 +28,24 @@ public class ViewProfileServlet extends HttpServlet {
                          HttpServletResponse response)
             throws ServletException, IOException {
 
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        // Make sure the user is logged in.
+        if (currentUser == null || currentUser.getId() == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login");
+            return;
+        }
+
         String idParameter = request.getParameter("id");
 
         try {
             long userId = Long.parseLong(idParameter);
+
+            // Reject invalid user IDs.
+            if (userId <= 0) {
+                throw new NumberFormatException();
+            }
 
             User profileUser = userService.findUserById(userId);
 
@@ -42,10 +56,12 @@ public class ViewProfileServlet extends HttpServlet {
                 return;
             }
 
-            User currentUser = SessionUtil.getCurrentUser(request);
-
             boolean isOwnProfile =
                     currentUser.getId().equals(profileUser.getId());
+
+            // Generate or retrieve the session's CSRF token.
+            request.setAttribute(
+                    "csrfToken", CsrfUtil.getToken(request));
 
             request.setAttribute("profileUser", profileUser);
             request.setAttribute("isOwnProfile", isOwnProfile);
@@ -74,11 +90,13 @@ public class ViewProfileServlet extends HttpServlet {
                     .forward(request, response);
 
         } catch (NumberFormatException e) {
+
             response.sendError(
                     HttpServletResponse.SC_BAD_REQUEST,
                     "Invalid user ID.");
 
         } catch (SQLException e) {
+
             throw new ServletException(
                     "Unable to load user profile.", e);
         }
