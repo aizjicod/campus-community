@@ -17,10 +17,11 @@ import com.campuscommunity.model.Comment;
 import com.campuscommunity.model.Post;
 import com.campuscommunity.model.PostDetail;
 import com.campuscommunity.model.User;
+import com.campuscommunity.service.PostService;
 import com.campuscommunity.service.CategoryService;
 import com.campuscommunity.service.CommentService;
+import com.campuscommunity.service.FavoriteService;
 import com.campuscommunity.service.LikeService;
-import com.campuscommunity.service.PostService;
 import com.campuscommunity.util.ImageUploadUtil;
 import com.campuscommunity.util.SessionUtil;
 
@@ -39,6 +40,7 @@ public class PostServlet extends HttpServlet {
     private final CommentService commentService = new CommentService();
     private final CategoryService categoryService = new CategoryService();
     private final LikeService likeService = new LikeService();
+    private final FavoriteService favoriteService = new FavoriteService();
 
     @Override
     protected void doGet(
@@ -84,6 +86,10 @@ public class PostServlet extends HttpServlet {
             likePost(request, response);
         } else if ("/unlike".equals(path)) {
             unlikePost(request, response);
+        } else if ("/favorite".equals(path)) {
+            addFavorite(request, response);
+        } else if ("/favorite/remove".equals(path)) {
+            removeFavorite(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
@@ -207,7 +213,16 @@ public class PostServlet extends HttpServlet {
 
             request.setAttribute("hasLiked", hasLiked);
 
-            request.setAttribute("favoriteCount", 0);
+            request.setAttribute(
+                    "favoriteCount",
+                    favoriteService.getFavoriteCount(postId)
+            );
+
+            boolean hasFavorited = currentUser != null
+                    && favoriteService.hasUserFavorited(postId, currentUser.getId());
+
+            request.setAttribute("hasFavorited", hasFavorited);
+
             request.setAttribute(
                     "comments",
                     commentService.getCommentsByPostId(postId)
@@ -570,6 +585,85 @@ public class PostServlet extends HttpServlet {
         }
     }
 
+    private void addFavorite(
+        HttpServletRequest request,
+        HttpServletResponse response)
+        throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            String postIdParam = request.getParameter("postId");
+
+            if (postIdParam == null || postIdParam.trim().isEmpty()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Long postId = Long.parseLong(postIdParam);
+
+            favoriteService.addFavorite(postId, currentUser.getId());
+
+            response.sendRedirect(
+                    request.getContextPath() + "/posts/view?id=" + postId
+            );
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid post ID."
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to add favorite.", e);
+        }
+    }
+
+    private void removeFavorite(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            String postIdParam = request.getParameter("postId");
+
+            if (postIdParam == null || postIdParam.trim().isEmpty()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Long postId = Long.parseLong(postIdParam);
+
+            favoriteService.removeFavorite(postId, currentUser.getId());
+
+            response.sendRedirect(
+                    request.getContextPath() + "/posts/view?id=" + postId
+            );
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid post ID."
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to remove favorite.", e);
+        }
+    }
 
     private void showCreateForm(
             HttpServletRequest request,

@@ -43,10 +43,25 @@
         </c:otherwise>
     </c:choose>
 
-    <form action="${ctx}/posts/favorite" method="post">
-        <input type="hidden" name="postId" value="${post.id}">
-        <button type="submit" class="button">Favorite</button>
-    </form>
+    <c:choose>
+        <c:when test="${hasFavorited}">
+            <form action="${ctx}/posts/favorite/remove" method="post">
+                <input type="hidden" name="postId" value="${post.id}">
+                <button type="submit" class="button">
+                    Remove Favorite
+                </button>
+            </form>
+        </c:when>
+
+        <c:otherwise>
+            <form action="${ctx}/posts/favorite" method="post">
+                <input type="hidden" name="postId" value="${post.id}">
+                <button type="submit" class="button">
+                    Add to Favorites
+                </button>
+            </form>
+        </c:otherwise>
+    </c:choose>
 
     <br>
 
