@@ -22,6 +22,7 @@
     </filter>
     <filter-mapping>
         <filter-name>AuthFilter</filter-name>
+        <url-pattern>/profile</url-pattern>
         <url-pattern>/profile/*</url-pattern>
         <url-pattern>/posts/*</url-pattern>
         <url-pattern>/admin/*</url-pattern>
