@@ -25,6 +25,11 @@
         </c:if>
 
         <form action="${ctx}/auth/register" method="post">
+
+            <input type="hidden"
+                   name="csrfToken"
+                   value="<c:out value='${csrfToken}' />" />
+
             <div class="field">
                 <label for="username">Username</label>
                 <div class="field__box">

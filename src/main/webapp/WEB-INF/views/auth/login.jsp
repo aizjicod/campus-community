@@ -18,6 +18,11 @@
         <p class="auth__intro">Log in to see what is new on campus.</p>
 
         <form action="${ctx}/auth/login" method="post">
+
+            <input type="hidden"
+                   name="csrfToken"
+                   value="<c:out value='${csrfToken}' />" />
+
             <div class="field">
                 <label for="email">Email</label>
                 <div class="field__box">
