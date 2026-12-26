@@ -27,14 +27,14 @@
             </c:forEach>
         </select>
 
-        <button type="submit" class="button">Search</button>
+        <button type="submit" class="pill">Search</button>
 
     </form>
 
 </div>
 
 <p>
-    <a href="${ctx}/posts/create" class="button">Create Post</a>
+    <a href="${ctx}/posts/create" class="pill">Create Post</a>
 </p>
 
 <c:choose>
@@ -52,11 +52,7 @@
                     </a>
                 </h2>
 
-                <p><c:out value="${post.content}" /></p>
-
-                <p>
-                    <small>Post ID: <c:out value="${post.id}" /></small>
-                </p>
+                <p class="text"><c:out value="${post.content}" /></p>
 
                 <a href="${ctx}/posts/view?id=${post.id}">
                     View Post
@@ -70,7 +66,7 @@
 <div class="pagination">
 
     <c:if test="${page > 1}">
-        <a href="${ctx}/posts?page=${page - 1}&amp;q=${q}&amp;categoryId=${categoryId}">
+        <a href="${ctx}/posts?page=${page - 1}&amp;q=<c:out value='${q}' />&amp;categoryId=${categoryId}">
             Previous
         </a>
     </c:if>
@@ -78,7 +74,7 @@
     <span>Page <c:out value="${page}" /></span>
 
     <c:if test="${hasNextPage}">
-        <a href="${ctx}/posts?page=${page + 1}&amp;q=${q}&amp;categoryId=${categoryId}">
+        <a href="${ctx}/posts?page=${page + 1}&amp;q=<c:out value='${q}' />&amp;categoryId=${categoryId}">
             Next
         </a>
     </c:if>

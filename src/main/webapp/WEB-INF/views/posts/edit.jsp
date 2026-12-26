@@ -1,52 +1,30 @@
-
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<c:set var="pageTitle" value="Edit Post" />
+<c:set var="pageTitle" value="Edit post" />
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 
-<h1>Edit Post</h1>
-
-<div class="panel">
+<section class="panel panel--form">
+    <h1>Edit your post</h1>
     <form action="${ctx}/posts/edit" method="post">
-
         <input type="hidden" name="postId" value="${post.id}">
 
         <label for="title">Title</label>
-        <br>
-        <input type="text" id="title" name="title"
-               value="<c:out value='${post.title}' />"
-               maxlength="150" required>
-
-        <br><br>
+        <input type="text" id="title" name="title" value="<c:out value='${post.title}' />" maxlength="150" required>
 
         <label for="category">Category</label>
-        <br>
         <select id="category" name="categoryId" required>
             <c:forEach var="category" items="${categories}">
-                <option value="${category.id}"
-                    <c:if test="${category.id == post.categoryId}">
-                        selected
-                    </c:if>>
-                    <c:out value="${category.name}" />
-                </option>
+                <option value="${category.id}" ${category.id == post.categoryId ? 'selected' : ''}><c:out value="${category.name}" /></option>
             </c:forEach>
         </select>
 
-        <br><br>
+        <label for="content">Text</label>
+        <textarea id="content" name="content" rows="7" required><c:out value="${post.content}" /></textarea>
 
-        <label for="content">Content</label>
-        <br>
-        <textarea id="content" name="content" rows="6"
-                  required><c:out value="${post.content}" /></textarea>
-
-        <br><br>
-
-        <button type="submit" class="button">
-            Save Changes
-        </button>
-
-        <a href="${ctx}/posts/view?id=${post.id}">Cancel</a>
+        <div class="actions">
+            <button type="submit" class="pill">Save changes</button>
+            <a href="${ctx}/posts/view?id=${post.id}">Cancel</a>
+        </div>
     </form>
-</div>
-
+</section>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

@@ -2,6 +2,7 @@ package com.campuscommunity.controller;
 
 import com.campuscommunity.model.User;
 import com.campuscommunity.service.FollowService;
+import com.campuscommunity.service.HomeService;
 import com.campuscommunity.service.UserService;
 import com.campuscommunity.util.CsrfUtil;
 import com.campuscommunity.util.SessionUtil;
@@ -22,6 +23,7 @@ public class ViewProfileServlet extends HttpServlet {
 
     private final UserService userService = new UserService();
     private final FollowService followService = new FollowService();
+    private final HomeService homeService = new HomeService();
 
     @Override
     protected void doGet(HttpServletRequest request,
@@ -73,6 +75,11 @@ public class ViewProfileServlet extends HttpServlet {
             request.setAttribute(
                     "followingCount",
                     followService.getFollowingCount(userId));
+
+            request.setAttribute(
+                    "posts",
+                    homeService.listPostsByUser(
+                            currentUser.getId(), userId));
 
             // Check whether the logged-in user follows this profile.
             boolean isFollowing = false;

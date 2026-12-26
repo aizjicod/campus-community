@@ -1,0 +1,24 @@
+<%-- One post, used on the home page and on profile pages. Needs "post", home.css, home.js and the c, fn and fmt taglibs. --%>
+<%-- Photography posts get a big picture. --%>
+<article class="post ${fn:startsWith(post.categoryName, 'Photography') ? 'post--photo' : ''}">
+    <div class="post__by">
+        <span class="avatar avatar--${fn:substring('abcd', post.userId % 4, post.userId % 4 + 1)}" aria-hidden="true"><c:out value="${fn:substring(post.nickname, 0, 1)}" /></span>
+        <a class="post__author" href="${ctx}/profile/view?id=${post.userId}"><c:out value="${post.nickname}" /></a>
+        <span class="post__time"><fmt:formatDate value="${post.createdAt}" pattern="d MMM, HH:mm" /></span>
+        <span class="post__cat"><c:out value="${post.categoryName}" /></span>
+    </div>
+    <div class="post__body">
+        <div class="post__words">
+            <h2><a href="${ctx}/posts/view?id=${post.id}"><c:out value="${post.title}" /></a></h2>
+            <p class="post__text"><c:out value="${post.content}" /></p>
+        </div>
+        <c:if test="${not empty post.imageUrl}">
+            <img class="post__photo" src="${ctx}<c:out value='${post.imageUrl}' />" alt="">
+        </c:if>
+    </div>
+    <div class="post__actions">
+        <button type="button" class="chip like" data-post-id="${post.id}" aria-pressed="${post.liked}" aria-label="Like"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg><span>${post.likeCount}</span></button>
+        <span class="chip" aria-label="${post.commentCount} comments"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>${post.commentCount}</span>
+        <button type="button" class="chip save" data-post-id="${post.id}" aria-pressed="${post.saved}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg><span>${post.saved ? 'Saved' : 'Save'}</span></button>
+    </div>
+</article>

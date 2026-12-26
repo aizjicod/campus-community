@@ -1,52 +1,39 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-
-<c:set var="pageTitle" value="Profile" />
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="pageTitle" value="My profile" />
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
+<link rel="stylesheet" href="${ctx}/assets/css/home.css">
+<fmt:setLocale value="en_GB" />
 
-<h1>My Profile</h1>
-
-<c:if test="${not empty errorMessage}">
-    <p style="color: red;">
-        <c:out value="${errorMessage}" />
-    </p>
+<c:if test="${not empty errorMessage}"><p class="notice notice--error" role="alert"><c:out value="${errorMessage}" /></p></c:if>
+<c:if test="${not empty sessionScope.followError}">
+    <p class="notice notice--error" role="alert"><c:out value="${sessionScope.followError}" /></p>
+    <c:remove var="followError" scope="session" />
 </c:if>
 
-<section>
-    <p>
-        <strong>Nickname:</strong>
-        <c:out value="${profileUser.nickname}" />
-    </p>
-
-    <p>
-        <strong>Username:</strong>
-        <c:out value="${profileUser.username}" />
-    </p>
-
-    <p>
-        <strong>Email:</strong>
-        <c:out value="${profileUser.email}" />
-    </p>
-
-    <p>
-        <strong>Bio:</strong>
-        <c:out value="${profileUser.bio}" default="No bio yet." />
-    </p>
+<section class="panel profile">
+    <span class="avatar avatar--${fn:substring('abcd', profileUser.id % 4, profileUser.id % 4 + 1)} avatar--big" aria-hidden="true"><c:out value="${fn:substring(profileUser.nickname, 0, 1)}" /></span>
+    <div class="profile__words">
+        <h1><c:out value="${profileUser.nickname}" /></h1>
+        <p class="muted">@<c:out value="${profileUser.username}" /></p>
+        <p class="text"><c:out value="${empty profileUser.bio ? 'No bio yet.' : profileUser.bio}" /></p>
+        <p class="counts"><strong>${fn:length(posts)}</strong> ${fn:length(posts) == 1 ? 'post' : 'posts'} <strong>${followerCount}</strong> ${followerCount == 1 ? 'follower' : 'followers'} <strong>${followingCount}</strong> following</p>
+    </div>
+    <div class="actions">
+        <a class="pill" href="${ctx}/profile/edit">Edit profile</a>
+        <c:if test="${sessionScope.currentUser.role == 'ADMIN'}"><a class="chip" href="${ctx}/admin/dashboard">Admin</a></c:if>
+    </div>
 </section>
 
-<p>
-    <a href="${pageContext.request.contextPath}/profile/edit">
-        Edit Profile
-    </a>
-</p>
+<section class="panel panel--posts">
+    <h2>Posts</h2>
+    <c:forEach var="post" items="${posts}">
+        <%@ include file="/WEB-INF/views/common/post-card.jspf" %>
+    </c:forEach>
+    <c:if test="${empty posts}"><p class="muted">You have not posted anything yet.</p></c:if>
+</section>
 
-<form action="${pageContext.request.contextPath}/auth/logout" method="post">
-
-    <input type="hidden"
-           name="csrfToken"
-           value="<c:out value='${csrfToken}' />" />
-
-    <button type="submit">Log out</button>
-</form>
-
+<script src="${ctx}/assets/js/home.js" data-ctx="${ctx}" data-csrf="<c:out value='${sessionScope.csrfToken}' />"></script>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

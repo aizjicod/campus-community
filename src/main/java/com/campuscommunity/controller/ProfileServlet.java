@@ -1,6 +1,8 @@
 package com.campuscommunity.controller;
 
 import com.campuscommunity.model.User;
+import com.campuscommunity.service.FollowService;
+import com.campuscommunity.service.HomeService;
 import com.campuscommunity.service.UserService;
 import com.campuscommunity.util.CsrfUtil;
 import com.campuscommunity.util.SessionUtil;
@@ -20,6 +22,8 @@ public class ProfileServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     private final UserService userService = new UserService();
+    private final FollowService followService = new FollowService();
+    private final HomeService homeService = new HomeService();
 
     @Override
     protected void doGet(HttpServletRequest request,
@@ -38,6 +42,22 @@ public class ProfileServlet extends HttpServlet {
                 "csrfToken", CsrfUtil.getToken(request));
 
         request.setAttribute("profileUser", currentUser);
+
+        try {
+            long userId = currentUser.getId();
+
+            request.setAttribute("followerCount",
+                    followService.getFollowerCount(userId));
+            request.setAttribute("followingCount",
+                    followService.getFollowingCount(userId));
+            request.setAttribute("posts",
+                    homeService.listPostsByUser(userId, userId));
+
+        } catch (SQLException e) {
+
+            throw new ServletException(
+                    "Unable to load profile.", e);
+        }
 
         request.getRequestDispatcher(
                         "/WEB-INF/views/profile/profile.jsp")

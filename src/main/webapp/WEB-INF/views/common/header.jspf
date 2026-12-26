@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${pageTitle}" /> | Campus Community</title>
     <link rel="stylesheet" href="${ctx}/assets/css/style.css">
+    <c:if test="${not authPage}"><link rel="stylesheet" href="${ctx}/assets/css/pages.css"></c:if>
     <link rel="icon" href="${ctx}/assets/images/logo.svg" type="image/svg+xml">
 </head>
 <body>
@@ -17,7 +18,7 @@
             <div class="container site-header__inner">
                 <a class="brand" href="${ctx}/"><img src="${ctx}/assets/images/logo.svg" alt=""><span>Campus <em>Community</em></span></a>
                 <nav class="site-nav" aria-label="Main">
-                    <a href="${ctx}/">Home</a>
+                    <a href="${ctx}/auth/register">Create account</a>
                     <a href="${ctx}/auth/login">Log in</a>
                 </nav>
             </div>
@@ -37,6 +38,10 @@
                                 <span class="avatar" aria-hidden="true"><c:out value="${sessionScope.currentUser.nickname.substring(0, 1)}" /></span>
                                 <span class="me__name"><c:out value="${sessionScope.currentUser.nickname}" /></span>
                             </a>
+                            <form action="${ctx}/auth/logout" method="post">
+                                <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}' />">
+                                <button type="submit" class="logout" aria-label="Log out" title="Log out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>
+                            </form>
                         </c:when>
                         <c:otherwise>
                             <a class="me" href="${ctx}/auth/login">Log in</a>
@@ -47,4 +52,4 @@
         </c:otherwise>
     </c:choose>
 </header>
-<main class="container">
+<main class="container ${authPage ? '' : homePage ? 'home-main' : 'page'}">
