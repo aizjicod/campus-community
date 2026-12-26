@@ -35,13 +35,21 @@
 
     <br>
 
-    <a href="${ctx}/posts/edit?id=${post.id}" class="button">
-        Edit Post
-    </a>
+    <c:if test="${isOwner}">
+        <a href="${ctx}/posts/edit?id=${post.id}" class="button">
+            Edit Post
+        </a>
 
-    <a href="${ctx}/posts/report?id=${post.id}" class="button">
-        Report
-    </a>
+        <form action="${ctx}/posts/delete" method="post"
+              onsubmit="return confirm('Are you sure you want to delete this post?');">
+
+            <input type="hidden" name="postId" value="${post.id}">
+
+            <button type="submit" class="button">
+                Delete Post
+            </button>
+        </form>
+    </c:if>
 </div>
 
 <h2>Comments</h2>

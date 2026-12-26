@@ -69,6 +69,10 @@ public class PostServlet extends HttpServlet {
             createPost(request, response);
         } else if ("/edit".equals(path)) {
             updatePost(request, response);
+        } else if ("/delete".equals(path)) {
+            deletePost(request, response);
+        } else {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
       }
 
@@ -173,6 +177,13 @@ public class PostServlet extends HttpServlet {
                     "images",
                     postService.getPostImages(postId)
             );
+
+            User currentUser = SessionUtil.getCurrentUser(request);
+
+            boolean isOwner = currentUser != null
+                    && currentUser.getId().equals(post.getUserId());
+
+            request.setAttribute("isOwner", isOwner);
 
             // Interaction features will be implemented separately.
             request.setAttribute("likeCount", 0);
@@ -299,6 +310,57 @@ public class PostServlet extends HttpServlet {
             );
         } catch (SQLException e) {
             throw new ServletException("Unable to update post.", e);
+        }
+    }
+
+    private void deletePost(
+        HttpServletRequest request,
+        HttpServletResponse response)
+        throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            String idParam = request.getParameter("postId");
+
+            if (idParam == null || idParam.trim().isEmpty()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Long postId = Long.parseLong(idParam);
+
+            boolean deleted = postService.deletePost(
+                    postId,
+                    currentUser.getId()
+            );
+
+            if (!deleted) {
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "Post not found or you cannot delete it."
+                );
+                return;
+            }
+
+            response.sendRedirect(
+                    request.getContextPath() + "/posts"
+            );
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid post ID."
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to delete post.", e);
         }
     }
 
