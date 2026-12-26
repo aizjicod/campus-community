@@ -23,10 +23,25 @@
         | Favorites: <c:out value="${favoriteCount}" />
     </p>
 
-    <form action="${ctx}/posts/like" method="post">
-        <input type="hidden" name="postId" value="${post.id}">
-        <button type="submit" class="button">Like</button>
-    </form>
+    <c:choose>
+        <c:when test="${hasLiked}">
+            <form action="${ctx}/posts/unlike" method="post">
+                <input type="hidden" name="postId" value="${post.id}">
+                <button type="submit" class="button">
+                    Unlike
+                </button>
+            </form>
+        </c:when>
+
+        <c:otherwise>
+            <form action="${ctx}/posts/like" method="post">
+                <input type="hidden" name="postId" value="${post.id}">
+                <button type="submit" class="button">
+                    Like
+                </button>
+            </form>
+        </c:otherwise>
+    </c:choose>
 
     <form action="${ctx}/posts/favorite" method="post">
         <input type="hidden" name="postId" value="${post.id}">

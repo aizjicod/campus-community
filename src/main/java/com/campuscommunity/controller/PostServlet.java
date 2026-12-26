@@ -19,6 +19,7 @@ import com.campuscommunity.model.PostDetail;
 import com.campuscommunity.model.User;
 import com.campuscommunity.service.CategoryService;
 import com.campuscommunity.service.CommentService;
+import com.campuscommunity.service.LikeService;
 import com.campuscommunity.service.PostService;
 import com.campuscommunity.util.ImageUploadUtil;
 import com.campuscommunity.util.SessionUtil;
@@ -37,6 +38,7 @@ public class PostServlet extends HttpServlet {
     private final PostService postService = new PostService();
     private final CommentService commentService = new CommentService();
     private final CategoryService categoryService = new CategoryService();
+    private final LikeService likeService = new LikeService();
 
     @Override
     protected void doGet(
@@ -78,10 +80,14 @@ public class PostServlet extends HttpServlet {
             createComment(request, response);
         } else if ("/comment/delete".equals(path)) {
             deleteComment(request, response);
+        } else if ("/like".equals(path)) {
+            likePost(request, response);
+        } else if ("/unlike".equals(path)) {
+            unlikePost(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
-}
-      }
+        }
+    }
 
     /**
      * List published posts with optional search and category filters.
@@ -193,8 +199,14 @@ public class PostServlet extends HttpServlet {
 
             request.setAttribute("isOwner", isOwner);
 
-            // Interaction features will be implemented separately.
-            request.setAttribute("likeCount", 0);
+            // likes, favorites, and comments
+            request.setAttribute("likeCount", likeService.getLikeCount(postId));
+
+            boolean hasLiked = currentUser != null
+                    && likeService.hasUserLiked(postId, currentUser.getId());
+
+            request.setAttribute("hasLiked", hasLiked);
+
             request.setAttribute("favoriteCount", 0);
             request.setAttribute(
                     "comments",
@@ -474,6 +486,87 @@ public class PostServlet extends HttpServlet {
             );
         } catch (SQLException e) {
             throw new ServletException("Unable to delete comment.", e);
+        }
+    }
+
+
+    private void likePost(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            String postIdParam = request.getParameter("postId");
+
+            if (postIdParam == null || postIdParam.trim().isEmpty()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Long postId = Long.parseLong(postIdParam);
+
+            likeService.likePost(postId, currentUser.getId());
+
+            response.sendRedirect(
+                    request.getContextPath() + "/posts/view?id=" + postId
+            );
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid post ID."
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to like post.", e);
+        }
+    }
+
+    private void unlikePost(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        User currentUser = SessionUtil.getCurrentUser(request);
+
+        if (currentUser == null) {
+            response.sendRedirect(
+                    request.getContextPath() + "/auth/login"
+            );
+            return;
+        }
+
+        try {
+            String postIdParam = request.getParameter("postId");
+
+            if (postIdParam == null || postIdParam.trim().isEmpty()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Long postId = Long.parseLong(postIdParam);
+
+            likeService.unlikePost(postId, currentUser.getId());
+
+            response.sendRedirect(
+                    request.getContextPath() + "/posts/view?id=" + postId
+            );
+
+        } catch (IllegalArgumentException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid post ID."
+            );
+        } catch (SQLException e) {
+            throw new ServletException("Unable to unlike post.", e);
         }
     }
 
